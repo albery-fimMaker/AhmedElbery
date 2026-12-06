@@ -114,7 +114,19 @@ export const TESTIMONIALS = [
     },
 ];
 
-export const CONTACTS = [
+export type ContactIconName = "whatsapp" | "instagram" | "email";
+
+type Contact = {
+    id: string;
+    label: string;
+    value: string;
+    note: string;
+    href: string;
+    external: boolean;
+    icon: ContactIconName;
+};
+
+export const CONTACTS: Contact[] = [
     {
         id: "whatsapp",
         label: "WhatsApp",

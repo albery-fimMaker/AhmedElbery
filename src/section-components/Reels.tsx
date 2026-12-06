@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Ref, SVGProps } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { REELS } from "../data";
@@ -16,7 +17,7 @@ const TONES = [
 ];
 
 const BG_COLOR = "#09090b";
-const pad = (n) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n).padStart(2, "0");
 const focusRing =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
@@ -27,19 +28,19 @@ const RAIL = {
     backgroundRepeat: "repeat-y",
 };
 
-const Chevron = ({ dir = "right" }) => (
+const Chevron = ({ dir = "right" }: { dir?: "left" | "right" }) => (
     <svg viewBox="0 0 24 24" className={`h-5 w-5 ${dir === "left" ? "-scale-x-100" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 5l7 7-7 7" />
     </svg>
 );
 
-const PlayIcon = ({ className }) => (
+const PlayIcon = ({ className }: { className: string }) => (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
         <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
     </svg>
 );
 
-const SoundIcon = ({ on }) => (
+const SoundIcon = ({ on }: { on: boolean }) => (
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5Z" />
         {on ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6m0-6-5 6" />}
@@ -47,7 +48,7 @@ const SoundIcon = ({ on }) => (
 );
 
 /* Slow-moving film band behind the slider (same construction as the hero strips) */
-function FilmBand({ id, className = "", ...rest }) {
+function FilmBand({ id, className = "", ...rest }: { id: string; className?: string } & SVGProps<SVGSVGElement>) {
     return (
         <svg viewBox="0 0 3200 240" className={`h-auto ${className}`} aria-hidden="true" focusable="false" {...rest}>
             <defs>
@@ -78,8 +79,30 @@ function FilmBand({ id, className = "", ...rest }) {
     );
 }
 
-function ReelCard({ reel, index, total, isActive, muted, paused, onSelect, onToggleSound, cardRef, videoRef }) {
-    const bar = useRef(null);
+function ReelCard({
+    reel,
+    index,
+    total,
+    isActive,
+    muted,
+    paused,
+    onSelect,
+    onToggleSound,
+    cardRef,
+    videoRef,
+}: {
+    reel: (typeof REELS)[number];
+    index: number;
+    total: number;
+    isActive: boolean;
+    muted: boolean;
+    paused: boolean;
+    onSelect: () => void;
+    onToggleSound: () => void;
+    cardRef: Ref<HTMLElement>;
+    videoRef: Ref<HTMLVideoElement>;
+}) {
+    const bar = useRef<HTMLDivElement | null>(null);
     const [broken, setBroken] = useState(false);
     const [from, to] = TONES[index % TONES.length];
     const hasVideo = Boolean(reel.src) && !broken;
@@ -168,12 +191,12 @@ function ReelCard({ reel, index, total, isActive, muted, paused, onSelect, onTog
 }
 
 export default function Reels() {
-    const root = useRef(null);
-    const cardRefs = useRef([]);
-    const videoRefs = useRef([]);
-    const drag = useRef({ x: 0, moved: false });
-    const firstLayout = useRef(true);
-    const firstInfo = useRef(true);
+    const root = useRef<HTMLElement | null>(null);
+    const cardRefs = useRef<(HTMLElement | null)[]>([]);
+    const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+    const drag = useRef<{ x: number; moved: boolean }>({ x: 0, moved: false });
+    const firstLayout = useRef<boolean>(true);
+    const firstInfo = useRef<boolean>(true);
 
     const [active, setActive] = useState(0);
     const [muted, setMuted] = useState(true);
@@ -184,7 +207,7 @@ export default function Reels() {
     const reel = REELS[active];
     const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const goTo = (i) => {
+    const goTo = (i: number) => {
         setActive(((i % n) + n) % n);
         setPaused(false);
     };
@@ -193,7 +216,7 @@ export default function Reels() {
 
     /* Coverflow layout: active card centred, neighbours scaled, tilted and dimmed */
     const layout = useCallback(
-        (instant) => {
+        (instant: boolean) => {
             const cw = cardRefs.current[0]?.offsetWidth || 280;
             const step = cw * (window.innerWidth < 768 ? 0.6 : 0.72);
             cardRefs.current.forEach((el, i) => {
@@ -233,7 +256,7 @@ export default function Reels() {
     useLayoutEffect(() => {
         if (reduce) return;
         const ctx = gsap.context(() => {
-            const dist = (i) => Math.min(i, n - i) * 0.12; // reveal outward from the first reel
+            const dist = (i: number) => Math.min(i, n - i) * 0.12; // reveal outward from the first reel
 
             gsap.timeline({ defaults: { ease: "power4.out" }, scrollTrigger: { trigger: root.current, start: "top 65%", once: true } })
                 .fromTo('[data-r="line"]', { yPercent: 115 }, { yPercent: 0, duration: 1.4 }, 0)
@@ -287,6 +310,7 @@ export default function Reels() {
     }, [active, inView, muted, paused]);
 
     useEffect(() => {
+        if (!root.current) return;
         const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
         io.observe(root.current);
         return () => io.disconnect();
@@ -400,8 +424,12 @@ export default function Reels() {
                         isActive={i === active}
                         muted={muted}
                         paused={paused}
-                        cardRef={(el) => (cardRefs.current[i] = el)}
-                        videoRef={(el) => (videoRefs.current[i] = el)}
+                        cardRef={(el) => {
+                            cardRefs.current[i] = el;
+                        }}
+                        videoRef={(el) => {
+                            videoRefs.current[i] = el;
+                        }}
                         onToggleSound={() => setMuted((m) => !m)}
                         onSelect={() => {
                             if (drag.current.moved) return;

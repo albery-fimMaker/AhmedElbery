@@ -33,7 +33,7 @@ const FRAME_TONES = [
   so where two strips cross you see the lower one through the holes.
   `id` must be unique per strip; `offset` changes which frame tones it starts with.
 */
-function FilmStrip({ id, offset = 0, className = "" }) {
+function FilmStrip({ id, offset = 0, className = "" }: { id: string; offset?: number; className?: string }) {
     return (
         <svg viewBox="0 0 3200 240" className={`h-auto max-w-none ${className}`} aria-hidden="true" focusable="false">
             <defs>

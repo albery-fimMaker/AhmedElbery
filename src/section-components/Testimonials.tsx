@@ -19,29 +19,29 @@ const TONES = [
 
 const BG_COLOR = "#09090b";
 const FONT = "font-['Bricolage_Grotesque',ui-sans-serif,system-ui,sans-serif]";
-const pad = (n) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n).padStart(2, "0");
 const focusRing =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-const Chevron = ({ dir = "right" }) => (
+const Chevron = ({ dir = "right" }: { dir?: "left" | "right" }) => (
     <svg viewBox="0 0 24 24" className={`h-5 w-5 ${dir === "left" ? "-scale-x-100" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 5l7 7-7 7" />
     </svg>
 );
 
-const QuoteMark = ({ className }) => (
+const QuoteMark = ({ className }: { className: string }) => (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
         <path d="M9.6 5.5C6 6.9 4 9.9 4 13.5V19h6.5v-6.5H7.4c.2-1.9 1.4-3.2 3.4-4L9.6 5.5Zm9.5 0c-3.6 1.4-5.6 4.4-5.6 8V19H20v-6.5h-3.1c.2-1.9 1.4-3.2 3.4-4l-1.2-3Z" />
     </svg>
 );
 
-const Star = ({ filled }) => (
+const Star = ({ filled }: { filled: boolean }) => (
     <svg viewBox="0 0 24 24" className={`h-5 w-5 ${filled ? "fill-orange-500" : "fill-white/20"}`} aria-hidden="true">
         <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3.5Z" />
     </svg>
 );
 
-function Avatar({ t, index, large = false }) {
+function Avatar({ t, index, large = false }: { t: (typeof TESTIMONIALS)[number]; index: number; large?: boolean }) {
     const [from, to] = TONES[index % TONES.length];
     const size = large ? "h-14 w-14 text-lg" : "h-10 w-10 text-sm";
     const initials = t.name
@@ -65,12 +65,12 @@ function Avatar({ t, index, large = false }) {
 }
 
 export default function Testimonials() {
-    const root = useRef(null);
-    const stage = useRef(null);
-    const barRefs = useRef([]);
-    const tweenRef = useRef(null);
-    const busy = useRef(false);
-    const first = useRef(true);
+    const root = useRef<HTMLElement | null>(null);
+    const stage = useRef<HTMLDivElement | null>(null);
+    const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
+    const tweenRef = useRef<gsap.core.Tween | null>(null);
+    const busy = useRef<boolean>(false);
+    const first = useRef<boolean>(true);
 
     const [active, setActive] = useState(0);
     const [hover, setHover] = useState(false);
@@ -82,7 +82,7 @@ export default function Testimonials() {
     const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* Change slide: the current quote slides out, then the new one is revealed (see the effect below) */
-    const goTo = (i) => {
+    const goTo = (i: number) => {
         const next = ((i % n) + n) % n;
         if (next === active || busy.current) return;
         busy.current = true;
@@ -139,7 +139,9 @@ export default function Testimonials() {
         }
         const tween = gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: AUTOPLAY_SECONDS, ease: "none", paused: true, onComplete: () => goTo(active + 1) });
         tweenRef.current = tween;
-        return () => tween.kill();
+        return () => {
+            tween.kill();
+        };
     }, [active, reduce]);
 
     /* Pause while hovered / focused or off-screen */
@@ -276,7 +278,12 @@ export default function Testimonials() {
                                         <span className="block text-sm font-semibold">{c.name}</span>
                                     </span>
                                     <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-[2px] bg-white/10">
-                                        <span ref={(el) => (barRefs.current[i] = el)} className="block h-full origin-left scale-x-0 bg-orange-500" />
+                                        <span
+                                            ref={(el) => {
+                                                barRefs.current[i] = el;
+                                            }}
+                                            className="block h-full origin-left scale-x-0 bg-orange-500"
+                                        />
                                     </span>
                                 </button>
                             ))}

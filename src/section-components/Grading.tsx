@@ -1,5 +1,6 @@
 // npm i gsap   (ScrollTrigger ships inside the gsap package)
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { GRADES } from "../data";
@@ -22,10 +23,10 @@ const BG_COLOR = "#09090b";
 const FONT = "font-['Bricolage_Grotesque',ui-sans-serif,system-ui,sans-serif]";
 const focusRing =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /* One layer of the comparison: the image, or a colour block when there is no image yet */
-function Frame({ src, alt, raw, index }) {
+function Frame({ src, alt, raw = false, index }: { src: string; alt: string; raw?: boolean; index: number }) {
     const [failed, setFailed] = useState(false);
     if (src && !failed) {
         return <img src={src} alt={alt} draggable="false" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />;
@@ -41,9 +42,9 @@ function Frame({ src, alt, raw, index }) {
     );
 }
 
-function GradeCard({ g, index, reduce }) {
-    const box = useRef(null);
-    const sweep = useRef(null);
+function GradeCard({ g, index, reduce }: { g: (typeof GRADES)[number]; index: number; reduce: boolean }) {
+    const box = useRef<HTMLDivElement | null>(null);
+    const sweep = useRef<gsap.core.Tween | null>(null);
     const dragging = useRef(false);
     const [p, setP] = useState(reduce ? 50 : 100); // divider position at the centre, % from the top
     const [grab, setGrab] = useState(false);
@@ -72,14 +73,16 @@ function GradeCard({ g, index, reduce }) {
         };
     }, [reduce]);
 
-    const fromPointer = (e) => {
-        const r = box.current.getBoundingClientRect();
+    const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
+        const element = box.current;
+        if (!element) return;
+        const r = element.getBoundingClientRect();
         setP(clamp(((e.clientY - r.top) / r.height) * 100, 3, 97));
     };
 
-    const onPointerDown = (e) => {
+    const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
         // Mouse: drag anywhere on the card. Touch: only from the handle, so the page can still scroll.
-        if (e.pointerType !== "mouse" && !e.target.closest("[data-handle]")) return;
+        if (e.pointerType !== "mouse" && !(e.target instanceof Element && e.target.closest("[data-handle]"))) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
         sweep.current?.kill();
         dragging.current = true;
@@ -87,14 +90,14 @@ function GradeCard({ g, index, reduce }) {
         e.currentTarget.setPointerCapture(e.pointerId);
         fromPointer(e);
     };
-    const onPointerMove = (e) => {
+    const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
         if (dragging.current) fromPointer(e);
     };
     const endDrag = () => {
         dragging.current = false;
         setGrab(false);
     };
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
         const step = e.shiftKey ? 15 : 5;
         if (e.key === "ArrowDown") setP((v) => clamp(v + step, 3, 97));
         else if (e.key === "ArrowUp") setP((v) => clamp(v - step, 3, 97));
@@ -180,7 +183,7 @@ export default function Grading() {
                 .fromTo('[data-k="rule"]', { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "expo.out" }, 0.15)
                 .fromTo('[data-k="fade"]', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 0.3);
 
-            const items = gsap.utils.toArray('[data-k="card"]');
+            const items = gsap.utils.toArray<HTMLElement>('[data-k="card"]');
             gsap.set(items, { clipPath: "inset(100% 0% 0% 0%)", y: 50 });
             ScrollTrigger.batch(items, {
                 start: "top 90%",
