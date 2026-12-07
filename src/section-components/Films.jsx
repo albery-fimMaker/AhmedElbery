@@ -70,7 +70,7 @@ function FilmCard({ film, index, total, isActive, muted, paused, onToggleSound, 
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload="none"
                         onError={() => setBroken(true)}
                         onTimeUpdate={(e) => {
                             const v = e.currentTarget;
@@ -250,7 +250,7 @@ export default function Films() {
                             <figure key={f.id}>
                                 <div className="relative aspect-video overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
                                     {f.src ? (
-                                        <video src={f.src} poster={f.poster || undefined} controls playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+                                        <video src={f.src} poster={f.poster || undefined} controls playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
                                     ) : (
                                         <Placeholder index={i} poster={f.poster} />
                                     )}

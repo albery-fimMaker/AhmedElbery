@@ -133,7 +133,7 @@ function ReelCard({
                                 muted
                                 loop
                                 playsInline
-                                preload="metadata"
+                                preload="none"
                                 onError={() => setBroken(true)}
                                 onTimeUpdate={(e) => {
                                     const v = e.currentTarget;

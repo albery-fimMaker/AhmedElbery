@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import portrait from "../assets/ahmed.png";
 
 const focusRing =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
@@ -181,9 +180,16 @@ export default function Hero() {
             {/* Portrait: centered, anchored to the bottom edge */}
             <div data-anim="portrait" className="absolute inset-x-0 bottom-0 -z-10 flex justify-center">
                 <img
-                    src={portrait}
+                    src="/images/ahmed-960.webp"
+                    srcSet="/images/ahmed-960.webp 960w, /images/ahmed-1440.webp 1440w"
+                    sizes="100vw"
                     alt="Ahmed Elbary, film maker and video editor"
                     draggable="false"
+                    width={2400}
+                    height={1802}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className="h-[74svh] -translate-x-2 w-auto max-w-none select-none md:h-[100svh]"
                 />
             </div>
