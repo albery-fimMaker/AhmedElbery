@@ -99,13 +99,10 @@ export default function Hero() {
             const gx = w * 0.9;
             const gy = h * 0.9;
 
-            gsap.set('[data-anim="portrait"]', { transformOrigin: "50% 100%" });
-
             gsap.timeline({ defaults: { ease: "power4.out" } })
-                .fromTo('[data-anim="portrait"]', { y: dy, scale: 1.04, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 1.9 }, 0)
-                .fromTo('[data-anim="left"] > *', { x: -dx, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, stagger: 0.12 }, 0.2)
-                .fromTo('[data-anim="right"] > *', { x: dx, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, stagger: 0.12 }, 0.2)
-                .fromTo('[data-anim="name"]', { y: dy, opacity: 0 }, { y: 0, opacity: 1, duration: 1.7 }, 0.35)
+                .fromTo('[data-anim="left"] > *', { x: -dx }, { x: 0, duration: 1.5, stagger: 0.12 }, 0.2)
+                .fromTo('[data-anim="right"] > *', { x: dx }, { x: 0, duration: 1.5, stagger: 0.12 }, 0.2)
+                .fromTo('[data-anim="name"]', { y: dy }, { y: 0, duration: 1.7 }, 0.35)
                 // left vertical strip rises up
                 .fromTo('[data-anim="grid-left"]', { y: gy, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0)
                 // top horizontal strip slides in from the left
