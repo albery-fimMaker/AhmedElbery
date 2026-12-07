@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FILMS } from "../data";
+import { FILMS, getVideoPoster } from "../data";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,6 +52,7 @@ function FilmCard({ film, index, total, isActive, muted, paused, onToggleSound, 
     const bar = useRef(null);
     const [broken, setBroken] = useState(false);
     const hasVideo = Boolean(film.src) && !broken;
+    const poster = film.poster || getVideoPoster(film.src);
 
     return (
         <article
@@ -66,7 +67,7 @@ function FilmCard({ film, index, total, isActive, muted, paused, onToggleSound, 
                     <video
                         ref={videoRef}
                         src={film.src}
-                        poster={film.poster || undefined}
+                        poster={poster || undefined}
                         muted
                         loop
                         playsInline
@@ -79,7 +80,7 @@ function FilmCard({ film, index, total, isActive, muted, paused, onToggleSound, 
                         className="absolute inset-0 h-full w-full object-cover"
                     />
                 ) : (
-                    <Placeholder index={index} poster={film.poster} />
+                    <Placeholder index={index} poster={poster} />
                 )}
             </div>
 
@@ -250,9 +251,9 @@ export default function Films() {
                             <figure key={f.id}>
                                 <div className="relative aspect-video overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
                                     {f.src ? (
-                                        <video src={f.src} poster={f.poster || undefined} controls playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
+                                        <video src={f.src} poster={f.poster || getVideoPoster(f.src) || undefined} controls playsInline preload="none" className="absolute inset-0 h-full w-full object-cover" />
                                     ) : (
-                                        <Placeholder index={i} poster={f.poster} />
+                                        <Placeholder index={i} poster={f.poster || getVideoPoster(f.src)} />
                                     )}
                                 </div>
                                 <figcaption className="mt-4">

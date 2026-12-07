@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { FILMS, getVideoPoster, REELS } from "../data";
 
 const focusRing =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
@@ -10,6 +11,24 @@ const BG_LIGHT = [
     "radial-gradient(ellipse 58% 54% at 50% 36%, rgba(150,152,168,0.13) 0%, rgba(96,98,112,0.06) 40%, rgba(9,9,11,0) 74%)",
     "radial-gradient(ellipse 120% 90% at 50% 40%, #0f0f12 0%, #0a0a0c 60%, #050507 100%)",
 ].join(", ");
+
+function preloadImage(src: string) {
+    return new Promise<void>((resolve) => {
+        const image = new Image();
+        let settled = false;
+        const finish = (loaded: boolean) => {
+            if (settled) return;
+            settled = true;
+            if (!loaded) console.error(`Failed to load video poster: ${src}`);
+            resolve();
+        };
+
+        image.addEventListener("load", () => finish(true), { once: true });
+        image.addEventListener("error", () => finish(false), { once: true });
+        image.src = src;
+        if (image.complete) finish(image.naturalWidth > 0);
+    });
+}
 
 function PlayIcon() {
     return (
@@ -77,6 +96,9 @@ function FilmStrip({ id, offset = 0, className = "" }: { id: string; offset?: nu
 
 export default function Hero() {
     const root = useRef(null);
+    const portraitRef = useRef<HTMLImageElement | null>(null);
+    const [isReady, setIsReady] = useState(false);
+    const [showLoader, setShowLoader] = useState(true);
 
     /*
       Page-load intro (GSAP). Slow, soft ease-outs with small offsets:
@@ -87,7 +109,7 @@ export default function Hero() {
       Skipped for users who prefer reduced motion.
     */
     useLayoutEffect(() => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!isReady || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const ctx = gsap.context(() => {
             const w = window.innerWidth;
@@ -99,10 +121,13 @@ export default function Hero() {
             const gx = w * 0.9;
             const gy = h * 0.9;
 
+            gsap.set('[data-anim="portrait"]', { transformOrigin: "50% 100%" });
+
             gsap.timeline({ defaults: { ease: "power4.out" } })
-                .fromTo('[data-anim="left"] > *', { x: -dx }, { x: 0, duration: 1.5, stagger: 0.12 }, 0.2)
-                .fromTo('[data-anim="right"] > *', { x: dx }, { x: 0, duration: 1.5, stagger: 0.12 }, 0.2)
-                .fromTo('[data-anim="name"]', { y: dy }, { y: 0, duration: 1.7 }, 0.35)
+                .fromTo('[data-anim="portrait"]', { y: dy, scale: 1.04, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 1.9 }, 0)
+                .fromTo('[data-anim="left"] > *', { x: -dx, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, stagger: 0.12 }, 0.2)
+                .fromTo('[data-anim="right"] > *', { x: dx, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, stagger: 0.12 }, 0.2)
+                .fromTo('[data-anim="name"]', { y: dy, opacity: 0 }, { y: 0, opacity: 1, duration: 1.7 }, 0.35)
                 // left vertical strip rises up
                 .fromTo('[data-anim="grid-left"]', { y: gy, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0)
                 // top horizontal strip slides in from the left
@@ -114,15 +139,81 @@ export default function Hero() {
         }, root);
 
         return () => ctx.revert();
+    }, [isReady]);
+
+    useEffect(() => {
+        const portrait = portraitRef.current;
+        const videoPostersReady = Promise.all(
+            [...REELS, ...FILMS].map((video) => preloadImage(video.poster || getVideoPoster(video.src)))
+        );
+        let cancelled = false;
+
+        const finishLoading = () => {
+            void Promise.all([document.fonts.ready, videoPostersReady]).then(() => {
+                if (!cancelled) setIsReady(true);
+            });
+        };
+
+        if (!portrait || portrait.complete) {
+            finishLoading();
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        portrait.addEventListener("load", finishLoading, { once: true });
+        portrait.addEventListener("error", finishLoading, { once: true });
+
+        return () => {
+            cancelled = true;
+            portrait.removeEventListener("load", finishLoading);
+            portrait.removeEventListener("error", finishLoading);
+        };
     }, []);
 
+    useEffect(() => {
+        if (!isReady) return;
+
+        const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350;
+        const timeout = window.setTimeout(() => setShowLoader(false), delay);
+        return () => window.clearTimeout(timeout);
+    }, [isReady]);
+
     return (
-        <section
-            ref={root}
-            id="home"
-            style={{ backgroundColor: BG_COLOR, backgroundImage: BG_LIGHT }}
-            className="relative isolate flex min-h-svh flex-col overflow-hidden font-['Bricolage_Grotesque',ui-sans-serif,system-ui,sans-serif] text-white"
-        >
+        <>
+            {showLoader && (
+                <div
+                    role="status"
+                    aria-label="Loading portfolio"
+                    className={`fixed inset-0 z-[100] grid place-items-center bg-[#09090b] transition-opacity duration-300 motion-reduce:transition-none ${isReady ? "pointer-events-none opacity-0" : "opacity-100"}`}
+                >
+                    <div className="flex flex-col items-center gap-4">
+                        <span className="relative h-20 w-20 text-orange-500">
+                            <svg viewBox="0 0 48 48" className="h-full w-full" fill="none" aria-hidden="true">
+                                <path
+                                    d="M8 15.5h8l3-4h10l3 4h8a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-15a3 3 0 0 1 3-3Z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    strokeLinejoin="round"
+                                />
+                                <circle cx="24" cy="26" r="9" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.7" />
+                            </svg>
+                            <span
+                                aria-hidden="true"
+                                className="absolute left-1/2 top-[54%] h-6 w-6 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-2 border-neutral-700 border-t-orange-400 motion-reduce:animate-none"
+                            />
+                        </span>
+                        <span className="text-xs font-medium tracking-[0.24em] text-neutral-400">LOADING PORTFOLIO</span>
+                    </div>
+                </div>
+            )}
+
+            <section
+                ref={root}
+                id="home"
+                style={{ backgroundColor: BG_COLOR, backgroundImage: BG_LIGHT }}
+                className="relative isolate flex min-h-svh flex-col overflow-hidden font-['Bricolage_Grotesque',ui-sans-serif,system-ui,sans-serif] text-white"
+            >
             {/* Film strips: two crossing in an X behind the portrait */}
             {/* <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20 opacity-90">
                 <div data-anim="strip-a" className="absolute inset-0">
@@ -177,6 +268,7 @@ export default function Hero() {
             {/* Portrait: centered, anchored to the bottom edge */}
             <div data-anim="portrait" className="absolute inset-x-0 bottom-0 -z-10 flex justify-center">
                 <img
+                    ref={portraitRef}
                     src="/images/ahmed-960.webp"
                     srcSet="/images/ahmed-960.webp 960w, /images/ahmed-1440.webp 1440w"
                     sizes="100vw"
@@ -249,7 +341,8 @@ export default function Hero() {
             >
                 Ahmed Elbery
             </h1>
-        </section>
+            </section>
+        </>
     );
 }
 

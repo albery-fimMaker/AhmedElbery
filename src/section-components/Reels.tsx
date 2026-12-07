@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Ref, SVGProps } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { REELS } from "../data";
+import { getVideoPoster, REELS } from "../data";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -106,6 +106,7 @@ function ReelCard({
     const [broken, setBroken] = useState(false);
     const [from, to] = TONES[index % TONES.length];
     const hasVideo = Boolean(reel.src) && !broken;
+    const poster = reel.poster || getVideoPoster(reel.src);
 
     return (
         <article
@@ -129,7 +130,7 @@ function ReelCard({
                             <video
                                 ref={videoRef}
                                 src={reel.src}
-                                poster={reel.poster || undefined}
+                                poster={poster}
                                 muted
                                 loop
                                 playsInline
@@ -143,7 +144,7 @@ function ReelCard({
                             />
                         ) : (
                             <div className="absolute inset-0" style={{ background: `linear-gradient(165deg, ${from} 0%, ${to} 72%)` }}>
-                                {reel.poster ? <img src={reel.poster} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
+                                {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
                                 <span className="absolute bottom-14 left-3 text-7xl font-bold leading-none tracking-tighter text-white/15">{pad(index + 1)}</span>
                                 <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/30 ring-1 ring-white/20 backdrop-blur-sm">
                                     <PlayIcon className="h-5 w-5 translate-x-px fill-white" />

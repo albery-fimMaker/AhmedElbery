@@ -10,6 +10,11 @@ export const REELS = [
     { id: 7, title: "Real Estate", category: "Real Estate", year: "", duration: "", description: "A visual presentation of a real estate property and its spaces.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload/v1796559980/Real_Estate_Commercials.mp4", poster: "" },
 ];
 
+export const getVideoPoster = (src: string) =>
+    src
+        ? src.replace("/video/upload/", "/video/upload/so_0,w_480,q_auto,f_jpg/").replace(/\.(mp4|mov)$/i, ".jpg")
+        : "";
+
 export const GRADES = [
     {
         id: 1,
