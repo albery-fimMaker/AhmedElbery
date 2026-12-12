@@ -1,7 +1,7 @@
 // Update these arrays to change the portfolio content shown in each section.
 
 export const REELS = [
-    { id: 1, title: "Founder Story", category: "Brand Story", year: "", duration: "", description: "A founder-led story introducing the vision and people behind the business.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload/v1796559825/Founder_s_Story.mp4", poster: "" },
+    { id: 1, title: "Founder Story", category: "Brand Story", year: "", duration: "", description: "A founder-led story introducing the vision and people behind the business.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload", poster: "" },
     { id: 2, title: "Nursing Academy", category: "Education", year: "", duration: "", description: "A look inside a nursing academy and its learning environment.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload/v1796559868/Nursing_Academy.mp4", poster: "" },
     { id: 3, title: "Product Showcase", category: "Product Video", year: "", duration: "", description: "A focused showcase highlighting the product and its details.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload/v1796559892/Product_Showcase_1.mp4", poster: "" },
     { id: 4, title: "Brand Promotion", category: "Brand Film", year: "", duration: "", description: "A promotional film presenting the brand and what it offers.", src: "https://res.cloudinary.com/qxvk3fa8/video/upload/v1796560018/Brand_Promotion.mp4", poster: "" },
